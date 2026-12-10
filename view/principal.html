@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Contratos Automatizado</title>
+    <link rel="stylesheet" href="view/css/estilo.css">
+</head>
+
+<body>
+    <!-- header do sistema (classe "no-print" esconde na hora de imprimir/PDF) -->
+    <header class="no-print">
+        <h1>Gerador de Contratos Automatizado</h1>
+        <p>Sistema de Gestão e Formalização de Contratos de Locação</p>
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="abrirAba('contratos', this)">Contratos (Gerador)</button>
+            <button class="tab-btn" onclick="abrirAba('pessoas', this)">Pessoas (Locador/Locatário)</button>
+            <button class="tab-btn" onclick="abrirAba('imoveis', this)">Imóveis</button>
+            <button class="tab-btn" onclick="abrirAba('clausulas', this)">Cláusulas Padrão</button>
+        </nav>
+    </header>
+
+    <main class="container no-print">
+        <div id="alerta" class="alerta oculto"></div>
+
+        <!-- aba de contratos -->
+        <section id="aba-contratos" class="aba ativa">
+            <div class="card">
+                <h2>Novo / Editar Contrato de Locação</h2>
+                <form id="form-contrato">
+                    <!-- vazio = novo cadastro; preenchido = edição -->
+                    <input type="hidden" id="contrato-id">
+                    <div class="grid-2">
+                        <div>
+                            <label for="contrato-locador">Locador (Proprietário)</label>
+                            <select id="contrato-locador" required></select>
+                        </div>
+                        <div>
+                            <label for="contrato-locatario">Locatário (Inquilino)</label>
+                            <select id="contrato-locatario" required></select>
+                        </div>
+                        <div>
+                            <label for="contrato-imovel">Imóvel e Finalidade</label>
+                            <select id="contrato-imovel" required></select>
+                        </div>
+                        <div>
+                            <label for="contrato-modalidade">Modalidade de Assinatura</label>
+                            <select id="contrato-modalidade">
+                                <option value="Eletrônica">Eletrônica (Serviço de Assinatura)</option>
+                                <option value="Física">Física (Impressão)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="contrato-status">Status do Contrato (Ciclo de Vida)</label>
+                            <select id="contrato-status">
+                                <option value="Rascunho">Rascunho</option>
+                                <option value="Cláusulas aplicadas">Cláusulas aplicadas</option>
+                                <option value="Em revisão">Em revisão</option>
+                                <option value="PDF gerado">PDF gerado</option>
+                                <option value="Aguardando assinatura física">Aguardando assinatura física</option>
+                                <option value="Aguardando assinatura eletrônica">Aguardando assinatura eletrônica</option>
+                                <option value="Assinado">Assinado</option>
+                                <option value="Cancelado">Cancelado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label for="contrato-adaptadas">Cláusulas Específicas / Adaptadas (Opcional)</label>
+                    <textarea id="contrato-adaptadas" rows="3" placeholder="Ex: Isenção do primeiro mês para reforma, permissão de animais..."></textarea>
+                    <div class="acoes-form">
+                        <button type="submit" class="btn-primario">Salvar Contrato</button>
+                        <button type="button" class="btn-secundario" onclick="limparForm('contrato')">Limpar / Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Contratos Cadastrados</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Locador</th>
+                            <th>Locatário</th>
+                            <th>Imóvel (Finalidade)</th>
+                            <th>Status</th>
+                            <th>Assinatura</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-contratos"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- aba de pessoas -->
+        <section id="aba-pessoas" class="aba">
+            <div class="card">
+                <h2>Cadastrar / Editar Pessoa</h2>
+                <form id="form-pessoa">
+                    <input type="hidden" id="pessoa-id">
+                    <div class="grid-2">
+                        <div>
+                            <label for="pessoa-nome">Nome Completo</label>
+                            <input type="text" id="pessoa-nome" required>
+                        </div>
+                        <div>
+                            <label for="pessoa-documento">CPF / CNPJ</label>
+                            <input type="text" id="pessoa-documento" placeholder="000.000.000-00" required>
+                        </div>
+                        <div>
+                            <label for="pessoa-papel">Papel</label>
+                            <select id="pessoa-papel">
+                                <option value="LOCADOR">Locador</option>
+                                <option value="LOCATARIO">Locatário</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="pessoa-aprovada">Ficha Cadastral Aprovada?</label>
+                            <select id="pessoa-aprovada">
+                                <option value="1">Sim - Aprovada</option>
+                                <option value="0">Não - Pendente / Reprovada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="acoes-form">
+                        <button type="submit" class="btn-primario">Salvar Pessoa</button>
+                        <button type="button" class="btn-secundario" onclick="limparForm('pessoa')">Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Pessoas Cadastradas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nome</th>
+                            <th>Documento</th>
+                            <th>Papel</th>
+                            <th>Ficha Cadastral</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-pessoas"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- aba de imóveis -->
+        <section id="aba-imoveis" class="aba">
+            <div class="card">
+                <h2>Cadastrar / Editar Imóvel</h2>
+                <form id="form-imovel">
+                    <input type="hidden" id="imovel-id">
+                    <div class="grid-2">
+                        <div>
+                            <label for="imovel-endereco">Endereço Completo</label>
+                            <input type="text" id="imovel-endereco" required>
+                        </div>
+                        <div>
+                            <label for="imovel-finalidade">Finalidade</label>
+                            <select id="imovel-finalidade">
+                                <option value="Residencial">Residencial</option>
+                                <option value="Comercial">Comercial</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="imovel-valor">Valor do Aluguel (R$)</label>
+                            <input type="number" step="0.01" id="imovel-valor" required>
+                        </div>
+                    </div>
+                    <div class="acoes-form">
+                        <button type="submit" class="btn-primario">Salvar Imóvel</button>
+                        <button type="button" class="btn-secundario" onclick="limparForm('imovel')">Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Imóveis Cadastrados</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Endereço</th>
+                            <th>Finalidade</th>
+                            <th>Aluguel (R$)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-imoveis"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- aba de cláusulas -->
+        <section id="aba-clausulas" class="aba">
+            <div class="card">
+                <h2>Cadastrar / Editar Cláusula Padrão</h2>
+                <form id="form-clausula">
+                    <input type="hidden" id="clausula-id">
+                    <div class="grid-2">
+                        <div>
+                            <label for="clausula-titulo">Título da Cláusula</label>
+                            <input type="text" id="clausula-titulo" required>
+                        </div>
+                        <div>
+                            <label for="clausula-tipo">Aplicação (Tipo)</label>
+                            <select id="clausula-tipo">
+                                <option value="Geral">Geral (Todos os contratos)</option>
+                                <option value="Residencial">Residencial</option>
+                                <option value="Comercial">Comercial</option>
+                            </select>
+                        </div>
+                    </div>
+                    <label for="clausula-texto">Texto da Cláusula</label>
+                    <textarea id="clausula-texto" rows="3" required></textarea>
+                    <div class="acoes-form">
+                        <button type="submit" class="btn-primario">Salvar Cláusula</button>
+                        <button type="button" class="btn-secundario" onclick="limparForm('clausula')">Limpar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>Cláusulas Cadastradas</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Título</th>
+                            <th>Tipo</th>
+                            <th>Texto</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-clausulas"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- revisão do contrato -->
+    <div id="modal-contrato" class="modal oculto">
+        <div class="modal-conteudo">
+            <div class="modal-topo no-print">
+                <h3>Revisão do Contrato</h3>
+                <div>
+                    <button class="btn-sucesso" onclick="gerarPDF()">Gerar PDF / Imprimir</button>
+                    <button class="btn-primario" onclick="simularAssinaturaEletronica()">Enviar p/ Assinatura Eletrônica</button>
+                    <button class="btn-perigo" onclick="fecharModal()">Fechar</button>
+                </div>
+            </div>
+            <!-- javascript insere o texto aqui -->
+            <article id="documento-contrato" class="folha-a4"></article>
+        </div>
+    </div>
+
+    <script src="view/js/sistema.js"></script>
+</body>
+
+</html>
